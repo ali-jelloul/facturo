@@ -97,6 +97,27 @@ class AuthController extends Controller
         return response()->json(['message' => 'Déconnexion réussie.']);
     }
 
+    /** Changement de son propre mot de passe (tous les rôles authentifiés). */
+    public function changerMotDePasse(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return response()->json([
+                'message' => 'Le mot de passe actuel est incorrect.',
+            ], 422);
+        }
+
+        $user->update(['password' => $data['password']]);
+
+        return response()->json(['message' => 'Mot de passe modifié.']);
+    }
+
     private function userResource(User $user): array
     {
         return [
