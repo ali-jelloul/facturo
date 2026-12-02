@@ -12,6 +12,9 @@ class User extends Authenticatable
     /** @use HasFactory<User> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    /** Rôles : admin = tout, assistant = gestion quotidienne, user = lecture seule. */
+    public const ROLES = ['admin', 'assistant', 'user'];
+
     protected $fillable = [
         'company_id',
         'name',
@@ -36,5 +39,16 @@ class User extends Authenticatable
     public function company()
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function estAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /** Peut créer / modifier / supprimer les données quotidiennes. */
+    public function peutEcrire(): bool
+    {
+        return in_array($this->role, ['admin', 'assistant'], true);
     }
 }
