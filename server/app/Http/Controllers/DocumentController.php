@@ -85,7 +85,7 @@ class DocumentController extends Controller
         $document = $this->trouver($request, $id);
         $document->load(['client', 'lignes', 'company']);
 
-        $template = in_array($document->templateEffectif(), ['classique', 'moderne', 'minimal'])
+        $template = in_array($document->templateEffectif(), \App\Models\Company::TEMPLATES)
             ? $document->templateEffectif()
             : 'classique';
 
@@ -116,7 +116,7 @@ class DocumentController extends Controller
             'date_echeance' => ['nullable', 'date'],
             'statut' => ['nullable', Rule::in(Document::STATUTS)],
             'notes' => ['nullable', 'string'],
-            'template' => ['nullable', Rule::in(['classique', 'moderne', 'minimal'])],
+            'template' => ['nullable', Rule::in(\App\Models\Company::TEMPLATES)],
             'lignes' => ['required', 'array', 'min:1'],
             'lignes.*.designation' => ['required', 'string', 'max:255'],
             'lignes.*.quantite' => ['required', 'numeric', 'min:0'],
