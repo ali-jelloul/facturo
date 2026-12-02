@@ -4,7 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Client;
 use App\Models\Company;
+use App\Models\Depense;
 use App\Models\Document;
+use App\Models\Paiement;
 use App\Models\Produit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -100,6 +102,42 @@ class DatabaseSeeder extends Seeder
                     ['designation' => 'Maintenance mensuelle', 'quantite' => 1, 'prix_ht' => 600, 'taux_tva' => 20],
                 ],
             ],
+            [
+                'type' => 'facture_proforma', 'client' => 1, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Consultation informatique', 'quantite' => 2, 'prix_ht' => 850, 'taux_tva' => 20],
+                ],
+            ],
+            [
+                'type' => 'facture_acompte', 'client' => 2, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Formation Excel', 'quantite' => 1, 'prix_ht' => 1500, 'taux_tva' => 20],
+                ],
+            ],
+            [
+                'type' => 'bon_reception', 'client' => 0, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Hébergement web annuel', 'quantite' => 1, 'prix_ht' => 1200, 'taux_tva' => 20],
+                ],
+            ],
+            [
+                'type' => 'bon_entree', 'client' => 1, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Maintenance mensuelle', 'quantite' => 2, 'prix_ht' => 600, 'taux_tva' => 20],
+                ],
+            ],
+            [
+                'type' => 'bon_sortie', 'client' => 2, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Consultation informatique', 'quantite' => 1, 'prix_ht' => 850, 'taux_tva' => 20],
+                ],
+            ],
+            [
+                'type' => 'bon_retour', 'client' => 0, 'statut' => 'envoye',
+                'lignes' => [
+                    ['designation' => 'Formation Excel', 'quantite' => 1, 'prix_ht' => 1500, 'taux_tva' => 10],
+                ],
+            ],
         ];
 
         foreach ($exemples as $exemple) {
@@ -111,5 +149,43 @@ class DatabaseSeeder extends Seeder
                 'notes' => 'Document de démonstration.',
             ], $exemple['lignes']);
         }
+
+        // Une facture envoyée avec un paiement partiel d'exemple
+        // (1 × 1200 HT à 20 % = 1440 TTC, payé 500 MAD).
+        $facturePartielle = Document::creerAvecLignes($company, [
+            'client_id' => $clientsCrees[0]->id,
+            'type' => 'facture',
+            'date' => now()->toDateString(),
+            'statut' => 'envoye',
+            'notes' => 'Facture de démonstration avec paiement partiel.',
+        ], [
+            ['designation' => 'Hébergement web annuel', 'quantite' => 1, 'prix_ht' => 1200, 'taux_tva' => 20],
+        ]);
+
+        Paiement::create([
+            'document_id' => $facturePartielle->id,
+            'montant' => 500,
+            'methode' => 'virement',
+            'date' => now()->toDateString(),
+            'note' => 'Paiement partiel de démonstration.',
+        ]);
+        $facturePartielle->refresh();
+        $facturePartielle->recalculerStatutPaiement();
+
+        // Deux dépenses d'exemple.
+        Depense::create([
+            'company_id' => $company->id,
+            'categorie' => 'loyer',
+            'montant' => 4500,
+            'date' => now()->toDateString(),
+            'note' => 'Loyer mensuel du bureau.',
+        ]);
+        Depense::create([
+            'company_id' => $company->id,
+            'categorie' => 'fournitures',
+            'montant' => 320,
+            'date' => now()->toDateString(),
+            'note' => 'Fournitures de bureau.',
+        ]);
     }
 }
