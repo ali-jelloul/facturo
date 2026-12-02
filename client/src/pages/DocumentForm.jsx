@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { computeLineTotals, formatMAD, TAUX_TVA, TVA_DEFAUT } from '../lib/totals.js'
-import { TYPES_DOCUMENT, STATUTS, TEMPLATES } from '../lib/labels.js'
+import { STATUTS, TEMPLATES, GROUPES_TYPES, typesDuGroupe } from '../lib/labels.js'
 import TotalsBox from '../components/TotalsBox.jsx'
 
 const emptyLine = () => ({ designation: '', quantite: 1, prix_ht: '', taux_tva: TVA_DEFAUT })
@@ -125,10 +125,14 @@ export default function DocumentForm({ documentId, navigate }) {
             <label>
               Type de document *
               <select value={type} onChange={(e) => setType(e.target.value)}>
-                {TYPES_DOCUMENT.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
+                {GROUPES_TYPES.map((groupe) => (
+                  <optgroup key={groupe.label} label={groupe.label}>
+                    {typesDuGroupe(groupe.label).map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
@@ -172,6 +176,7 @@ export default function DocumentForm({ documentId, navigate }) {
                 <label key={t.value} className={`template-option ${template === t.value ? 'template-option--selected' : ''}`}>
                   <input type="radio" name="template" value={t.value} checked={template === t.value} onChange={() => setTemplate(t.value)} />
                   <span className="template-option__name">{t.label}</span>
+                  <span className="template-option__desc">{t.description}</span>
                   <span className={`template-option__preview template-option__preview--${t.value}`}>Aa</span>
                 </label>
               ))}
