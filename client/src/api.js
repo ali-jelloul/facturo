@@ -63,6 +63,23 @@ export const api = {
     login: (payload) => request('/auth/login', { method: 'POST', body: payload }),
     me: () => request('/auth/me'),
     logout: () => request('/auth/logout', { method: 'POST' }),
+    changePassword: (payload) => request('/auth/password', { method: 'PUT', body: payload }),
+  },
+  equipe: {
+    list: () => request('/equipe'),
+    create: (payload) => request('/equipe', { method: 'POST', body: payload }),
+    updateRole: (id, role) => request(`/equipe/${id}`, { method: 'PUT', body: { role } }),
+    remove: (id) => request(`/equipe/${id}`, { method: 'DELETE' }),
+  },
+  paiements: {
+    list: () => request('/paiements'),
+  },
+  depenses: {
+    list: () => request('/depenses'),
+    get: (id) => request(`/depenses/${id}`),
+    create: (payload) => request('/depenses', { method: 'POST', body: payload }),
+    update: (id, payload) => request(`/depenses/${id}`, { method: 'PUT', body: payload }),
+    remove: (id) => request(`/depenses/${id}`, { method: 'DELETE' }),
   },
   dashboard: {
     get: () => request('/dashboard'),
@@ -95,12 +112,21 @@ export const api = {
     update: (id, payload) => request(`/documents/${id}`, { method: 'PUT', body: payload }),
     remove: (id) => request(`/documents/${id}`, { method: 'DELETE' }),
     pdf: (id) => request(`/documents/${id}/pdf`, { isDownload: true }),
+    paiements: {
+      list: (documentId) => request(`/documents/${documentId}/paiements`),
+      create: (documentId, payload) =>
+        request(`/documents/${documentId}/paiements`, { method: 'POST', body: payload }),
+      remove: (documentId, paiementId) =>
+        request(`/documents/${documentId}/paiements/${paiementId}`, { method: 'DELETE' }),
+    },
   },
   settings: {
     getCompany: () => request('/settings/company'),
     updateCompany: (payload) => request('/settings/company', { method: 'PUT', body: payload }),
     getTemplates: () => request('/settings/templates'),
     updateTemplates: (payload) => request('/settings/templates', { method: 'PUT', body: payload }),
+    getNumerotation: () => request('/settings/numerotation'),
+    updateNumerotation: (payload) => request('/settings/numerotation', { method: 'PUT', body: payload }),
   },
 }
 
