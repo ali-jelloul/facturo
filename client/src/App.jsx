@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, getToken, setToken } from './api.js'
+import { roleLabel } from './lib/labels.js'
+import { canManageTeam, isReadOnly } from './lib/roles.js'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -9,12 +11,18 @@ import Documents from './pages/Documents.jsx'
 import DocumentForm from './pages/DocumentForm.jsx'
 import DocumentDetail from './pages/DocumentDetail.jsx'
 import Settings from './pages/Settings.jsx'
+import Equipe from './pages/Equipe.jsx'
+import Paiements from './pages/Paiements.jsx'
+import Depenses from './pages/Depenses.jsx'
 
 const NAV = [
   { page: 'dashboard', label: 'Tableau de bord' },
   { page: 'documents', label: 'Documents' },
   { page: 'clients', label: 'Clients' },
   { page: 'produits', label: 'Produits' },
+  { page: 'paiements', label: 'Paiements' },
+  { page: 'depenses', label: 'Dépenses' },
+  { page: 'equipe', label: 'Équipe', adminOnly: true },
   { page: 'settings', label: 'Paramètres' },
 ]
 
@@ -77,6 +85,8 @@ export default function App() {
   }
 
   const { page, params } = route
+  const readOnly = isReadOnly(user.role)
+  const visibleNav = NAV.filter((item) => !item.adminOnly || canManageTeam(user.role))
 
   return (
     <div className="app">
@@ -87,6 +97,11 @@ export default function App() {
         <span className="logo">Facturo</span>
         <span className="topbar__company">{company?.raison_sociale || ''}</span>
         <span className="topbar__user">{user.name}</span>
+        {user.role && (
+          <span className={`badge badge--role-${user.role}`} title="Rôle">
+            {roleLabel(user.role)}
+          </span>
+        )}
         <button type="button" className="btn btn-small" onClick={handleLogout}>
           Déconnexion
         </button>
@@ -94,7 +109,7 @@ export default function App() {
 
       <div className="layout">
         <nav className={`sidebar ${menuOpen ? 'sidebar--open' : ''}`}>
-          {NAV.map((item) => (
+          {visibleNav.map((item) => (
             <button
               key={item.page}
               type="button"
@@ -104,20 +119,27 @@ export default function App() {
               {item.label}
             </button>
           ))}
-          <button type="button" className="sidebar__link sidebar__link--cta" onClick={() => navigate('document-new')}>
-            + Nouveau document
-          </button>
+          {!readOnly && (
+            <button type="button" className="sidebar__link sidebar__link--cta" onClick={() => navigate('document-new')}>
+              + Nouveau document
+            </button>
+          )}
         </nav>
 
         <main className="content">
           {page === 'dashboard' && <Dashboard navigate={navigate} />}
-          {page === 'documents' && <Documents navigate={navigate} initialType={params.type || ''} />}
-          {page === 'clients' && <Clients />}
-          {page === 'produits' && <Produits />}
+          {page === 'documents' && <Documents navigate={navigate} initialType={params.type || ''} user={user} />}
+          {page === 'clients' && <Clients user={user} />}
+          {page === 'produits' && <Produits user={user} />}
+          {page === 'paiements' && <Paiements navigate={navigate} />}
+          {page === 'depenses' && <Depenses user={user} />}
+          {page === 'equipe' && <Equipe user={user} />}
           {page === 'document-new' && <DocumentForm navigate={navigate} />}
           {page === 'document-edit' && <DocumentForm documentId={params.id} navigate={navigate} />}
-          {page === 'document-detail' && <DocumentDetail documentId={params.id} navigate={navigate} company={company} />}
-          {page === 'settings' && <Settings company={company} onCompanyUpdated={setCompany} />}
+          {page === 'document-detail' && (
+            <DocumentDetail documentId={params.id} navigate={navigate} company={company} user={user} />
+          )}
+          {page === 'settings' && <Settings company={company} onCompanyUpdated={setCompany} user={user} />}
         </main>
       </div>
     </div>
