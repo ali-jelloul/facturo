@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Company extends Model
 {
-    public const TYPES_DOCUMENTS = ['facture', 'devis', 'bon_commande', 'bon_livraison', 'recu', 'avoir'];
+    public const TYPES_DOCUMENTS = ['facture', 'devis', 'bon_commande', 'bon_livraison', 'recu', 'avoir', 'facture_proforma', 'facture_acompte', 'bon_reception', 'bon_entree', 'bon_sortie', 'bon_retour'];
 
-    public const TEMPLATES = ['classique', 'moderne', 'minimal'];
+    public const TEMPLATES = ['classique', 'moderne', 'minimal', 'elegant', 'corporate', 'azur', 'terracotta'];
 
     public const PREFIXES_DEFAUT = [
         'facture' => 'FAC',
@@ -17,6 +17,12 @@ class Company extends Model
         'bon_livraison' => 'BL',
         'recu' => 'REC',
         'avoir' => 'AV',
+        'facture_proforma' => 'PRO',
+        'facture_acompte' => 'ACP',
+        'bon_reception' => 'BR',
+        'bon_entree' => 'BE',
+        'bon_sortie' => 'BS',
+        'bon_retour' => 'BRT',
     ];
 
     protected $fillable = [
@@ -99,7 +105,7 @@ class Company extends Model
         return $prefixes[$type] ?? self::PREFIXES_DEFAUT[$type] ?? strtoupper($type);
     }
 
-    /** Modèles par défaut pour les 6 types (toujours complets). */
+    /** Modèles par défaut pour les 12 types (toujours complets). */
     public function templatesComplets(): array
     {
         $result = [];
@@ -110,7 +116,7 @@ class Company extends Model
         return $result;
     }
 
-    /** Préfixes pour les 6 types (toujours complets). */
+    /** Préfixes pour les 12 types (toujours complets). */
     public function prefixesComplets(): array
     {
         $result = [];
