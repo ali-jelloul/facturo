@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { formatMAD, TAUX_TVA } from '../lib/totals.js'
+import { isReadOnly } from '../lib/roles.js'
 
 const emptyForm = { designation: '', description: '', prix_ht: '', taux_tva: 20 }
 
-export default function Produits() {
+export default function Produits({ user }) {
   const [produits, setProduits] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -70,13 +71,17 @@ export default function Produits() {
     }
   }
 
+  const readOnly = isReadOnly(user?.role)
+
   return (
     <div>
       <div className="page-header">
         <h1 className="page-title">Produits &amp; services</h1>
-        <button type="button" className="btn btn-primary" onClick={startCreate}>
-          + Nouveau produit
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-primary" onClick={startCreate}>
+            + Nouveau produit
+          </button>
+        )}
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
@@ -150,12 +155,16 @@ export default function Produits() {
                   <td>{formatMAD(produit.prix_ht)}</td>
                   <td>{produit.taux_tva} %</td>
                   <td className="actions">
-                    <button type="button" className="btn btn-small" onClick={() => startEdit(produit)}>
-                      Modifier
-                    </button>
-                    <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(produit.id, produit.designation)}>
-                      Supprimer
-                    </button>
+                    {!readOnly && (
+                      <>
+                        <button type="button" className="btn btn-small" onClick={() => startEdit(produit)}>
+                          Modifier
+                        </button>
+                        <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(produit.id, produit.designation)}>
+                          Supprimer
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
