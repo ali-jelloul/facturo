@@ -39,12 +39,12 @@ class PdfTest extends TestCase
         $this->assertStringStartsWith('%PDF', $contenu);
     }
 
-    public function test_le_pdf_fonctionne_pour_les_trois_modeles(): void
+    public function test_le_pdf_fonctionne_pour_les_sept_modeles(): void
     {
         [$user, $company] = AuthTest::creerEntrepriseAvecAdmin();
         $client = Client::create(['company_id' => $company->id, 'nom' => 'Client Test']);
 
-        foreach (['classique', 'moderne', 'minimal'] as $template) {
+        foreach (['classique', 'moderne', 'minimal', 'elegant', 'corporate', 'azur', 'terracotta'] as $template) {
             $creation = $this->actingAs($user, 'sanctum')->postJson('/api/documents', [
                 'type' => 'devis',
                 'client_id' => $client->id,
