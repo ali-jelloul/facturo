@@ -28,7 +28,7 @@
         <env name="DB_PORT" value="3306"/>
         <env name="DB_DATABASE" value="facturo_test"/>
         <env name="DB_USERNAME" value="facturo"/>
-        <env name="DB_PASSWORD" value="bdc636666ea86c7fc5dd6862"/>
+        <env name="DB_PASSWORD" value="e05c3131d3a6e55fb198c517f94d2092"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
