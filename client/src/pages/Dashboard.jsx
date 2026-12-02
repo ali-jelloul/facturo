@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { formatMAD } from '../lib/totals.js'
-import { typeLabel, statutLabel, formatDate } from '../lib/labels.js'
+import { TYPES_DOCUMENT, typeLabel, statutLabel, formatDate } from '../lib/labels.js'
 
 export default function Dashboard({ navigate }) {
   const [data, setData] = useState(null)
@@ -23,6 +23,8 @@ export default function Dashboard({ navigate }) {
   const counts = data.counts || {}
   const impayees = data.factures_impayees || { count: 0, montant: 0 }
   const recent = data.recent || []
+  const revenus = data.revenus_mensuels || []
+  const maxRevenu = Math.max(0, ...revenus.map((r) => Number(r.montant) || 0))
 
   return (
     <div>
@@ -38,18 +40,49 @@ export default function Dashboard({ navigate }) {
           <strong className="stat-value">{impayees.count}</strong>
           <span className="stat-sub">{formatMAD(impayees.montant)}</span>
         </div>
-        {Object.entries(counts).map(([type, count]) => (
+        <div className="stat-card">
+          <span className="stat-label">Paiements reçus</span>
+          <strong className="stat-value">{formatMAD(data.paiements_recus)}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Dépenses du mois</span>
+          <strong className="stat-value">{formatMAD(data.depenses_mois)}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Résultat net</span>
+          <strong className="stat-value">{formatMAD(data.resultat_net)}</strong>
+        </div>
+        {TYPES_DOCUMENT.map((t) => (
           <button
-            key={type}
+            key={t.value}
             type="button"
             className="stat-card stat-card--clickable"
-            onClick={() => navigate('documents', { type })}
+            onClick={() => navigate('documents', { type: t.value })}
           >
-            <span className="stat-label">{typeLabel(type)}</span>
-            <strong className="stat-value">{count}</strong>
+            <span className="stat-label">{t.label}</span>
+            <strong className="stat-value">{counts[t.value] || 0}</strong>
           </button>
         ))}
       </div>
+
+      {revenus.length > 0 && (
+        <section className="card">
+          <h2>Revenus des 6 derniers mois</h2>
+          <div className="bar-chart" role="img" aria-label="Revenus mensuels des 6 derniers mois">
+            {revenus.map((r) => (
+              <div key={r.mois} className="bar-chart__item">
+                <span className="bar-chart__value">{formatMAD(r.montant)}</span>
+                <div
+                  className="bar-chart__bar"
+                  style={{ height: `${maxRevenu > 0 ? Math.max(4, Math.round((Number(r.montant) / maxRevenu) * 100)) : 0}%` }}
+                  title={`${r.label} : ${formatMAD(r.montant)}`}
+                />
+                <span className="bar-chart__label">{r.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <h2>Documents récents</h2>
