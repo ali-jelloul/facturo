@@ -140,6 +140,25 @@ tbody tr:last-child td { border-bottom: none; }
 .badge--paye { background: #dcfce7; color: #166534; }
 .badge--partiellement_paye { background: #fef3c7; color: #92400e; }
 .badge--annule { background: #fee2e2; color: #991b1b; }
+.badge--role-admin { background: #1e3a8a; color: #fff; }
+.badge--role-assistant { background: #dbeafe; color: #1e40af; }
+.badge--role-user { background: #e5e7eb; color: #374151; }
+.fieldset--plain { border: none; padding: 0; margin: 0; }
+
+/* --- Graphique en barres (revenus mensuels) --- */
+.bar-chart { display: flex; align-items: flex-end; gap: 0.75rem; height: 220px; padding-top: 1.5rem; }
+.bar-chart__item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.35rem; height: 100%; min-width: 0; }
+.bar-chart__value { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bar-chart__bar { width: 100%; max-width: 56px; background: var(--primary); border-radius: 6px 6px 0 0; }
+.bar-chart__label { font-size: 0.85rem; color: var(--muted); }
+
+/* --- Paiements (progression) --- */
+.payment-progress { margin-bottom: 1rem; }
+.payment-progress__row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.progress-bar { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-bottom: 0.35rem; }
+.progress-bar__fill { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.3s ease; }
+.payment-form { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.payment-form h3 { margin-bottom: 0.75rem; }
 
 /* --- Dashboard --- */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
@@ -184,6 +203,11 @@ tbody tr:last-child td { border-bottom: none; }
 .template-option__preview { font-weight: 700; border: 1px solid var(--border); padding: 0.2rem 0.5rem; border-radius: 4px; background: #fff; }
 .template-option__preview--moderne { background: var(--primary); color: #fff; border-color: var(--primary); }
 .template-option__preview--minimal { border: none; font-weight: 400; }
+.template-option__preview--elegant { background: #0f2a4a; color: #d4af37; border-color: #d4af37; }
+.template-option__preview--corporate { background: #1e40af; color: #fff; border-color: #1e40af; }
+.template-option__preview--azur { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.template-option__preview--terracotta { background: #c2410c; color: #fff7ed; border-color: #c2410c; }
+.template-option__desc { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
 
 /* --- Aperçu document --- */
 .doc-preview { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); }
@@ -211,6 +235,28 @@ tbody tr:last-child td { border-bottom: none; }
 .doc-preview--minimal .doc-preview__header { border-bottom: 1px solid #eee; }
 .doc-preview--minimal .doc-preview__lines th, .doc-preview--minimal .doc-preview__lines td { border: none; border-bottom: 1px solid #eee; }
 .doc-preview--minimal .doc-preview__signature { border: none; border-top: 1px solid #ccc; height: 60px; }
+/* Modèle élégant : marine et doré */
+.doc-preview--elegant .doc-preview__header { background: #0f2a4a; color: #fff; border-bottom: 3px solid #d4af37; margin: -2rem -2rem 1rem; padding: 1.5rem 2rem 1rem; border-radius: var(--radius) var(--radius) 0 0; }
+.doc-preview--elegant .doc-preview__company h2, .doc-preview--elegant .doc-preview__meta h1 { color: #d4af37; }
+.doc-preview--elegant .doc-preview__company p, .doc-preview--elegant .doc-preview__meta p { color: #e2e8f0; }
+.doc-preview--elegant .doc-preview__lines thead th { background: #0f2a4a; color: #d4af37; }
+.doc-preview--elegant .doc-preview__ttc { color: #0f2a4a; border-top-color: #d4af37; }
+/* Modèle corporate : bleu professionnel */
+.doc-preview--corporate .doc-preview__header { border-bottom: 3px solid #1e40af; }
+.doc-preview--corporate .doc-preview__meta h1 { color: #1e40af; }
+.doc-preview--corporate .doc-preview__lines thead th { background: #1e40af; color: #fff; }
+.doc-preview--corporate .doc-preview__ttc { color: #1e40af; }
+/* Modèle azur : bleu clair et aéré */
+.doc-preview--azur { background: #f0f9ff; }
+.doc-preview--azur .doc-preview__header { border-bottom: 2px solid #7dd3fc; }
+.doc-preview--azur .doc-preview__meta h1 { color: #0369a1; }
+.doc-preview--azur .doc-preview__lines thead th { background: #e0f2fe; color: #0369a1; }
+.doc-preview--azur .doc-preview__ttc { color: #0369a1; }
+/* Modèle terracotta : tons chauds */
+.doc-preview--terracotta .doc-preview__header { border-bottom: 3px solid #c2410c; }
+.doc-preview--terracotta .doc-preview__meta h1 { color: #9a3412; }
+.doc-preview--terracotta .doc-preview__lines thead th { background: #ffedd5; color: #9a3412; }
+.doc-preview--terracotta .doc-preview__ttc { color: #9a3412; }
 
 .detail-meta { color: var(--muted); }
 
