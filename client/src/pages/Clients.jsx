@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { isReadOnly } from '../lib/roles.js'
 
 const emptyForm = { nom: '', ice: '', email: '', telephone: '', adresse: '', ville: '' }
 
-export default function Clients() {
+export default function Clients({ user }) {
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -70,13 +71,17 @@ export default function Clients() {
     }
   }
 
+  const readOnly = isReadOnly(user?.role)
+
   return (
     <div>
       <div className="page-header">
         <h1 className="page-title">Clients</h1>
-        <button type="button" className="btn btn-primary" onClick={startCreate}>
-          + Nouveau client
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-primary" onClick={startCreate}>
+            + Nouveau client
+          </button>
+        )}
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
@@ -147,12 +152,16 @@ export default function Clients() {
                   <td>{client.telephone || '—'}</td>
                   <td>{client.ville || '—'}</td>
                   <td className="actions">
-                    <button type="button" className="btn btn-small" onClick={() => startEdit(client)}>
-                      Modifier
-                    </button>
-                    <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(client.id, client.nom)}>
-                      Supprimer
-                    </button>
+                    {!readOnly && (
+                      <>
+                        <button type="button" className="btn btn-small" onClick={() => startEdit(client)}>
+                          Modifier
+                        </button>
+                        <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(client.id, client.nom)}>
+                          Supprimer
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
