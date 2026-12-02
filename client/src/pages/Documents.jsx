@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { formatMAD } from '../lib/totals.js'
 import { TYPES_DOCUMENT, STATUTS, typeLabel, statutLabel, formatDate } from '../lib/labels.js'
+import { isReadOnly } from '../lib/roles.js'
 
-export default function Documents({ navigate, initialType = '' }) {
+export default function Documents({ navigate, initialType = '', user }) {
   const [documents, setDocuments] = useState([])
   const [type, setType] = useState(initialType)
   const [statut, setStatut] = useState('')
@@ -32,13 +33,17 @@ export default function Documents({ navigate, initialType = '' }) {
     }
   }
 
+  const readOnly = isReadOnly(user?.role)
+
   return (
     <div>
       <div className="page-header">
         <h1 className="page-title">Documents</h1>
-        <button type="button" className="btn btn-primary" onClick={() => navigate('document-new')}>
-          + Nouveau document
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-primary" onClick={() => navigate('document-new')}>
+            + Nouveau document
+          </button>
+        )}
       </div>
 
       <div className="card filters">
@@ -110,12 +115,16 @@ export default function Documents({ navigate, initialType = '' }) {
                     <button type="button" className="btn btn-small" onClick={() => navigate('document-detail', { id: doc.id })}>
                       Voir
                     </button>
-                    <button type="button" className="btn btn-small" onClick={() => navigate('document-edit', { id: doc.id })}>
-                      Modifier
-                    </button>
-                    <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(doc.id, doc.numero)}>
-                      Supprimer
-                    </button>
+                    {!readOnly && (
+                      <>
+                        <button type="button" className="btn btn-small" onClick={() => navigate('document-edit', { id: doc.id })}>
+                          Modifier
+                        </button>
+                        <button type="button" className="btn btn-small btn-danger" onClick={() => handleDelete(doc.id, doc.numero)}>
+                          Supprimer
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
